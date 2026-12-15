@@ -252,6 +252,10 @@ function slowEntryOrders(slot: number, orders: Order[], drawdown: number): void 
     const sinceCross = slot - m.crossSlot;
     if (sinceCross < CONFIRM_SLOTS || sinceCross > CONFIRM_SLOTS + CONFIRM_WINDOW) continue;
     if (m.price < m.crossPrice * CONFIRM_HOLD) continue;
+    // Confirmation is meant to catch a coin holding its level, not one
+    // that already parabolic-ran during the wait: buying +60% above the
+    // crossing price pays for the move the sleeve exists to ride.
+    if (m.price > m.crossPrice * 1.6) continue;
     if (m.real < 1.1 * LAMPORTS) continue;
     if (accountPositions.has(m.mint) || pendingBuy.has(m.mint)) continue;
     candidates.push(m);
